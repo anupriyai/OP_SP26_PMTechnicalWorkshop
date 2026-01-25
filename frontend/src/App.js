@@ -36,6 +36,43 @@ function CategoryBadge({ category }) {
   );
 }
 
+// Source Badge Component (manual/vision/import)
+function SourceBadge({ source }) {
+  const sourceClass = source || 'manual';
+  return (
+    <span className={`source-badge ${sourceClass}`}>
+      {source === 'vision' ? 'Vision' : source === 'import' ? 'Import' : 'Manual'}
+    </span>
+  );
+}
+
+// Review Badge Component (needs review flag)
+function ReviewBadge({ verified }) {
+  if (verified !== false) return null;
+  return (
+    <span className="review-badge">
+      ⚠️ Needs Review
+    </span>
+  );
+}
+
+// Format last seen date
+function formatLastSeen(date) {
+  if (!date) return null;
+  const d = new Date(date);
+  const now = new Date();
+  const diffMs = now - d;
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+
+  if (diffMins < 1) return 'Just now';
+  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffDays < 7) return `${diffDays}d ago`;
+  return d.toLocaleDateString();
+}
+
 // Table View Component
 function InventoryTable({ items }) {
   return (
@@ -47,15 +84,33 @@ function InventoryTable({ items }) {
             <th>Category</th>
             <th>Quantity</th>
             <th>Status</th>
+            <th>Source</th>
+            <th>Last Seen</th>
           </tr>
         </thead>
         <tbody>
           {items.map((item) => (
-            <tr key={item.id}>
-              <td className="item-name">{item.name}</td>
+            <tr key={item.id} className={item.verified === false ? 'needs-review' : ''}>
+              <td className="item-name">
+                {item.name}
+                <ReviewBadge verified={item.verified} />
+              </td>
               <td><CategoryBadge category={item.category} /></td>
               <td className="quantity">{item.quantity}</td>
               <td><StatusBadge status={item.status} /></td>
+              <td><SourceBadge source={item.source} /></td>
+              <td className="last-seen">
+                {item.lastSeenAt ? (
+                  <div className="last-seen-info">
+                    <span className="last-seen-time">{formatLastSeen(item.lastSeenAt)}</span>
+                    {item.lastSeenConfidence && (
+                      <span className="confidence">{Math.round(item.lastSeenConfidence * 100)}%</span>
+                    )}
+                  </div>
+                ) : (
+                  <span className="text-muted">—</span>
+                )}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -67,9 +122,12 @@ function InventoryTable({ items }) {
 // Card View Component
 function InventoryCard({ item }) {
   return (
-    <div className="inventory-card">
+    <div className={`inventory-card ${item.verified === false ? 'needs-review' : ''}`}>
       <div className="card-header">
-        <h3 className="card-title">{item.name}</h3>
+        <h3 className="card-title">
+          {item.name}
+          <ReviewBadge verified={item.verified} />
+        </h3>
         <CategoryBadge category={item.category} />
       </div>
       <div className="card-body">
@@ -78,6 +136,17 @@ function InventoryCard({ item }) {
           <span className="value">{item.quantity}</span>
         </div>
         <StatusBadge status={item.status} />
+      </div>
+      <div className="card-footer">
+        <SourceBadge source={item.source} />
+        {item.lastSeenAt && (
+          <div className="last-seen-info">
+            <span className="last-seen-time">{formatLastSeen(item.lastSeenAt)}</span>
+            {item.lastSeenConfidence && (
+              <span className="confidence">{Math.round(item.lastSeenConfidence * 100)}%</span>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -280,6 +349,18 @@ function App() {
                 {inventory.filter(i => i.status === 'Available').length}
               </span>
               <span className="stat-label">Available</span>
+            </div>
+            <div className="stat">
+              <span className="stat-value stat-vision">
+                {inventory.filter(i => i.source === 'vision').length}
+              </span>
+              <span className="stat-label">Vision Detected</span>
+            </div>
+            <div className="stat">
+              <span className={`stat-value ${inventory.filter(i => i.verified === false).length > 0 ? 'stat-warning' : ''}`}>
+                {inventory.filter(i => i.verified === false).length}
+              </span>
+              <span className="stat-label">Needs Review</span>
             </div>
           </div>
           <ViewToggle view={view} onToggle={setView} />

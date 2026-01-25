@@ -61,6 +61,12 @@ const inventorySchema = new mongoose.Schema({
   category: { type: String, required: true },
   quantity: { type: Number, required: true },
   status: { type: String, required: true },
+  // ML support fields
+  source: { type: String, enum: ["manual", "vision", "import"], default: "manual" },
+  verified: { type: Boolean, default: true },
+  // Optional dashboard-friendly fields
+  lastSeenAt: { type: Date },
+  lastSeenConfidence: { type: Number },
 });
 
 const Item = mongoose.model("Item", inventorySchema);
@@ -76,6 +82,10 @@ app.get("/inventory", async (req, res) => {
       category: item.category,
       quantity: item.quantity,
       status: item.status,
+      source: item.source,
+      verified: item.verified,
+      lastSeenAt: item.lastSeenAt,
+      lastSeenConfidence: item.lastSeenConfidence,
     }));
     res.json(result);
   } catch (err) {

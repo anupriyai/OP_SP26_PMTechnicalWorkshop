@@ -318,6 +318,122 @@ body {
   border: 1px solid rgba(96, 165, 250, 0.3);
 }
 
+/* Source Badge (manual/vision/import) */
+.source-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.source-badge.manual {
+  background: rgba(113, 113, 122, 0.2);
+  color: var(--text-secondary);
+  border: 1px solid rgba(113, 113, 122, 0.3);
+}
+
+.source-badge.vision {
+  background: rgba(139, 92, 246, 0.15);
+  color: #a78bfa;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+}
+
+.source-badge.import {
+  background: rgba(34, 211, 238, 0.15);
+  color: #22d3ee;
+  border: 1px solid rgba(34, 211, 238, 0.3);
+}
+
+/* Review Badge (needs review) */
+.review-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  margin-left: 8px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  background: rgba(251, 146, 60, 0.15);
+  color: #fb923c;
+  border: 1px solid rgba(251, 146, 60, 0.3);
+  animation: pulse-review 2s infinite;
+}
+
+@keyframes pulse-review {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* Needs Review Row Highlight */
+.inventory-table tr.needs-review {
+  background: rgba(251, 146, 60, 0.05);
+}
+
+.inventory-table tr.needs-review:hover {
+  background: rgba(251, 146, 60, 0.1);
+}
+
+.inventory-card.needs-review {
+  border-color: rgba(251, 146, 60, 0.4);
+  box-shadow: 0 0 20px rgba(251, 146, 60, 0.1);
+}
+
+/* Last Seen Info */
+.last-seen {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.last-seen-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.last-seen-time {
+  color: var(--text-secondary);
+}
+
+.confidence {
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  background: rgba(74, 222, 128, 0.15);
+  color: var(--green);
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+/* Card Footer for ML info */
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+}
+
+/* Stat variations */
+.stat-value.stat-vision {
+  background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.stat-value.stat-warning {
+  background: linear-gradient(135deg, #fb923c 0%, #f97316 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
 /* Add Item Form */
 .add-item-form {
   background: var(--bg-card);
